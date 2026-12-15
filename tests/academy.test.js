@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict'),C=require('../app/src/main/assets/chess.js'),M=require('../app/src/main/assets/mentor.js');
+assert.equal(M.lessons.length,24);for(const l of M.lessons){const s=C.fen(l.fen);assert.equal(s.b.length,64,l.title);assert.ok(!C.check(s,M.other(s.turn)),l.title+': oponente en jaque en posición inicial');const legal=C.legal(s);let m=legal.find(m=>m.from===C.index(l.from)&&m.to===C.index(l.to)&&(!l.promo||m.promo===l.promo));assert.ok(m,l.title+': jugada legal');assert.ok(M.correct(s,l,m),l.title+': objetivo');assert.ok(M.explain(s,m).points.length,l.title+': explicación');}
+let s=C.fen();for(let i=0;i<16;i++){const rank=C.ranked(s,2);if(!rank.length)break;const a=M.explain(s,rank[0],rank);assert.equal(a.grade,'Excelente');assert.equal(a.loss,0);s=C.apply(s,rank[0]);}
+console.log('Academia: 24 ejercicios y duelo de motores verificados.');
