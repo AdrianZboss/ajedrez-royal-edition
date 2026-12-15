@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'), C=require('../app/src/main/assets/chess.js');
+const perft=(s,d)=>d===0?1:C.legal(s).reduce((a,m)=>a+perft(C.apply(s,m),d-1),0);
+for(const [d,n] of [[1,20],[2,400],[3,8902],[4,197281]])assert.equal(perft(C.fen(),d),n);
+const kiwi=C.fen('r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1'); assert.equal(perft(kiwi,1),48);assert.equal(perft(kiwi,2),2039);assert.equal(perft(kiwi,3),97862);
+const move=(s,a,b)=>C.apply(s,C.legal(s).find(m=>C.square(m.from)===a&&C.square(m.to)===b));
+let s=C.fen();for(const [a,b] of [['f2','f3'],['e7','e5'],['g2','g4'],['d8','h4']])s=move(s,a,b);assert.equal(C.status(s),'mate');
+s=C.fen('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1');assert.equal(C.legal(s).filter(m=>m.ep).length,1);assert.equal(move(s,'e5','d6').b[C.index('d5')],'.');
+s=C.fen('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');assert.equal(C.legal(s).filter(m=>m.promo).length,4);
+s=C.fen('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1');assert.equal(C.status(s),'stalemate');assert.equal(C.status(C.fen('4k3/8/8/8/8/8/8/4K3 w - - 0 1')),'material');
+assert.equal(C.encode(C.fen()),C.START);s=C.fen();assert.equal(C.ranked(s,2).length,20);console.log('Motor: perft, jaque mate, ahogado, captura al paso, promoción, material, FEN e IA correctos.');
