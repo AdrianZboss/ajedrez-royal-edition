@@ -1,0 +1,66 @@
+name: Compilar y publicar APK
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', 'tests/**', '*.gradle', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: royal-android
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Probar motor y sintaxis
+        run: |
+          node --check app/src/main/assets/app.js
+          node tests/engine.test.js
+      - name: SDK Android
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Firma persistente
+        env:
+          KEY_B64: ${{ secrets.ROYAL_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ROYAL_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY_B64" && test -n "$KEY_PASS" || { echo 'Configura los secretos de firma Android'; exit 1; }
+          umask 077
+          echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/royal.jks"
+          echo "ROYAL_KEYSTORE=$RUNNER_TEMP/royal.jks" >> "$GITHUB_ENV"
+          echo "ROYAL_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+      - name: Compilar APK firmado
+        run: |
+          gradle :app:assembleRelease --no-daemon
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/Ajedrez_Royal_Edition.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Ajedrez_Royal_Edition.apk
+          (cd dist && sha256sum Ajedrez_Royal_Edition.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ajedrez-Royal-Android
+          path: dist/
+      - name: Publicar nueva version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -n "s/.*versionName '\(.*\)'/\1/p" app/build.gradle)
+          test -n "$VERSION"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo 'La version ya existe. Incrementa versionCode y versionName.'
+          else
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Ajedrez Royal Edition $VERSION" --notes 'APK firmado. Academia, rival local, tutor y partidas sin conexion.' dist/Ajedrez_Royal_Edition.apk dist/SHA256SUMS.txt
+          fi
