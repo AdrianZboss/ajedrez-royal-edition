@@ -22,9 +22,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
       - name: Probar motor y sintaxis
         run: |
           node --check app/src/main/assets/app.js
@@ -69,12 +66,33 @@ jobs:
           echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/royal.jks"
           echo "ROYAL_KEYSTORE=$RUNNER_TEMP/royal.jks" >> "$GITHUB_ENV"
           echo "ROYAL_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
-      - name: Compilar APK firmado
+      - name: Compilar APK firmado con SDK Android (sin Maven ni Gradle)
         run: |
-          gradle :app:assembleRelease --no-daemon
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/Ajedrez_Royal_Edition.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/Ajedrez_Royal_Edition.apk
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          API="$ANDROID_HOME/platforms/android-35/android.jar"
+          SRC="$PWD/app/src/main"
+          WORK="$(mktemp -d)"
+          mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/generated" dist
+          VERSION=$(sed -n "s/.*versionName '\(.*\)'/\1/p" app/build.gradle)
+          CODE=$(sed -n 's/^[[:space:]]*versionCode \([0-9]*\)$/\1/p' app/build.gradle)
+          MIN=$(sed -n 's/^[[:space:]]*minSdk \([0-9]*\)$/\1/p' app/build.gradle)
+          TARGET=$(sed -n 's/^[[:space:]]*targetSdk \([0-9]*\)$/\1/p' app/build.gradle)
+          test -n "$VERSION" && test -n "$CODE" && test -n "$MIN" && test -n "$TARGET"
+          sed 's/<manifest /<manifest package="com.adrianzboss.ajedrez.royal" /' "$SRC/AndroidManifest.xml" > "$WORK/AndroidManifest.xml"
+          "$BT/aapt2" compile --dir "$SRC/res" -o "$WORK/res.zip"
+          "$BT/aapt2" link -I "$API" --manifest "$WORK/AndroidManifest.xml" --java "$WORK/generated" --min-sdk-version "$MIN" --target-sdk-version "$TARGET" --version-code "$CODE" --version-name "$VERSION" -A "$SRC/assets" -o "$WORK/unsigned.apk" "$WORK/res.zip"
+          find "$SRC/java" "$WORK/generated" -name '*.java' > "$WORK/sources.txt"
+          javac -encoding UTF-8 -source 8 -target 8 -classpath "$API" -d "$WORK/classes" @"$WORK/sources.txt"
+          jar cf "$WORK/classes.jar" -C "$WORK/classes" .
+          "$BT/d8" --release --min-api "$MIN" --lib "$API" --output "$WORK/dex" "$WORK/classes.jar"
+          (cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" classes*.dex)
+          "$BT/zipalign" -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
+          "$BT/apksigner" sign --ks "$ROYAL_KEYSTORE" --ks-key-alias royal --ks-pass env:ROYAL_PASSWORD --key-pass env:ROYAL_PASSWORD --out dist/Ajedrez_Royal_Edition.apk "$WORK/aligned.apk"
+          "$BT/apksigner" verify --verbose --print-certs dist/Ajedrez_Royal_Edition.apk
+          "$BT/zipalign" -c 4 dist/Ajedrez_Royal_Edition.apk
+          "$BT/aapt2" dump badging dist/Ajedrez_Royal_Edition.apk
+          unzip -l dist/Ajedrez_Royal_Edition.apk | grep 'assets/index.html'
           (cd dist && sha256sum Ajedrez_Royal_Edition.apk > SHA256SUMS.txt)
       - uses: actions/upload-artifact@v4
         with:
