@@ -27,6 +27,8 @@ jobs:
           node --check app/src/main/assets/mentor.js
           node --check app/src/main/assets/salon.js
           node tests/academy.test.js
+          node --check app/src/main/assets/campaign.js
+          node tests/campaign.test.js
           node tests/engine.test.js
       - name: SDK Android
         run: |
@@ -109,5 +111,5 @@ jobs:
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             echo 'La version ya existe. Incrementa versionCode y versionName.'
           else
-            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Ajedrez Royal Edition $VERSION" --notes 'APK firmado. Grandmaster Academy: modulos, ejercicios, IA contra IA comentada, practicas, interfaz renovada y actualizador nativo.' dist/Ajedrez_Royal_Edition.apk dist/SHA256SUMS.txt
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Ajedrez Royal Edition $VERSION" --notes 'APK firmado. Royal Campaign: 4 capitulos, 36 retos, experiencia, rangos, duelos guiados y preguntas de estrategia.' dist/Ajedrez_Royal_Edition.apk dist/SHA256SUMS.txt
           fi

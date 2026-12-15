@@ -1,0 +1,27 @@
+(function(root){'use strict';
+const C=root.ChessRoyal||require('./chess.js'), M=root.RoyalMentor||require('./mentor.js');
+const line=(title,concept,fen,steps,why)=>({group:'Duelo guiado',title,concept,fen,steps,from:steps[0][0],to:steps[0][1],goal:steps[0][2],why});
+const guided=[
+line('La apertura italiana','Construye una posición activa en tres decisiones. El rival responde con una línea ilustrativa, no forzada.',C.START,[['e2','e4','Abre el centro con el peón del rey.','Controlas d5 y f5 y abres el alfil.','e7','e5'],['g1','f3','Ataca el peón e5 desarrollando una pieza.','Cf3 obliga a vigilar e5 y prepara el enroque.','b8','c6'],['f1','c4','Desarrolla el alfil hacia el punto f7.','Ac4 activa el alfil y prepara el enroque.']],'Has construido el comienzo de una italiana: centro, desarrollo y seguridad.'),
+line('La recompensa del ataque doble','No basta con detectar la horquilla: comprueba qué puedes ganar después de la respuesta rival.','3q3k/8/8/4N3/8/8/8/4K3 w - - 0 1',[['e5','f7','Ataca al rey y a la dama a la vez.','Cf7+ da jaque y amenaza d8.','h8','g8'],['f7','d8','Aprovecha la respuesta del rey y gana material.','Cxd8 gana la dama.']],'La horquilla obliga al rey a responder; después capturas la dama.'),
+line('Defiende el mate del pastor','Juegas con negras. Aprende a reconocer una amenaza antes de que se convierta en mate.','r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 3',[['g7','g6','Impide Dxf7 mate atacando la dama.','g6 corta la diagonal de h5 a f7 y ataca la dama.','h5','f3'],['g8','f6','Bloquea la nueva amenaza sobre f7 y desarrolla una pieza.','Cf6 interrumpe la columna de ataque de la dama.']],'Has defendido una amenaza inmediata y desarrollado una pieza.'),
+line('Camino a la coronación','Convierte un peón pasado en una nueva dama. El rey rival jugará una respuesta de ejemplo.','7k/8/4P3/8/8/8/4K3/8 w - - 0 1',[['e6','e7','Avanza el peón a una casilla de coronar.','El peón llega a e7.','h8','g7'],['e7','e8','Corona el peón en dama.','La coronación transforma un peón en una pieza poderosa.',null,null,'q']],'Has practicado una conversión de ventaja material.')];
+const chapters=[
+{title:'El aprendiz',roman:'I',symbol:'♟',description:'Domina las piezas y descubre cómo sobrevivir en el tablero.',ids:[0,1,2,3,4,5,6,7,10,11],quizzes:[0,1]},
+{title:'El estratega',roman:'II',symbol:'♞',description:'Controla el centro, identifica amenazas y aprende a crear trampas.',ids:[9,12,13,14,15,16,17,18,19,20],quizzes:[2,3]},
+{title:'El conquistador',roman:'III',symbol:'♜',description:'Observa, anticipa y ejecuta planes de varias jugadas.',ids:[24,25,26],quizzes:[4,5]},
+{title:'El camino al maestro',roman:'IV',symbol:'♛',description:'Aprende a convertir ventajas en victorias. Primer nivel de finales.',ids:[8,21,22,23,27],quizzes:[6,7]}];
+const quizzes=[
+['¿Qué hace especial al caballo?',['Puede saltar otras piezas','Se mueve en diagonal','Puede moverse dos veces seguidas'],0,'El caballo salta obstáculos y llega a casillas en forma de L.'],
+['El rey está en jaque. ¿Qué debes hacer?',['Capturar cualquier peón','Eliminar el jaque con una jugada legal','Enrocar siempre'],1,'Debes salir del jaque: mover el rey, capturar al atacante o bloquear la línea cuando sea posible.'],
+['En la apertura, ¿qué plan suele ser mejor?',['Mover muchas veces la misma pieza','Sacar la dama cuanto antes','Controlar el centro y desarrollar piezas'],2,'Las piezas activas y el rey seguro te dan más opciones.'],
+['Antes de capturar una torre, ¿qué conviene comprobar?',['Si el rival puede recapturar y qué perderías','Si la torre es negra o blanca','Si el tablero tiene simetría'],0,'Una captura puede ser una trampa. Calcula la respuesta y compara el material.'],
+['Tu caballo da jaque y ataca una dama. ¿Qué debe hacer el rival?',['Salvar la dama sin importar el jaque','Resolver el jaque primero','Pasar el turno'],1,'Un ataque doble con jaque limita las respuestas del adversario.'],
+['El rival acaba de mover su dama hacia tu rey. ¿Qué analizas primero?',['Cómo dar jaque con cualquier pieza','Qué amenaza exactamente y cómo defenderte','Cómo ganar un peón lejano'],1,'Detecta la amenaza inmediata antes de crear tu propio ataque.'],
+['¿Qué diferencia al jaque mate del ahogado?',['En mate el rey está en jaque; en ahogado no','En ambos el rey está en jaque','El ahogado siempre es victoria'],0,'Sin movimientos legales y sin jaque hay tablas; con jaque hay mate.'],
+['¿Qué objetivo tiene un peón pasado?',['Quedarse siempre inmóvil','Proteger la dama rival','Avanzar con seguridad hacia la coronación'],2,'Un peón pasado puede transformarse en una pieza poderosa, pero necesita seguridad.']];
+function chapterOf(i){return chapters.findIndex(c=>c.ids.includes(i))}
+function stats(progress,answered){let p=new Set(progress.filter(i=>Number.isInteger(i)&&i>=0&&i<28)),q=new Set(answered.filter(i=>Number.isInteger(i)&&i>=0&&i<8)),xp=p.size*100+q.size*30;let ranks=['Iniciado','Aprendiz','Estratega','Conquistador','Maestro de la academia'];let rank=ranks[xp>=3040?4:xp>=2300?3:xp>=1300?2:xp>=400?1:0];return {xp,rank,total:p.size+q.size,chapters:chapters.map(c=>({done:c.ids.filter(i=>p.has(i)).length+c.quizzes.filter(i=>q.has(i)).length,total:c.ids.length+c.quizzes.length}))}}
+function match(s,step){return C.legal(s).find(m=>m.from===C.index(step[0])&&m.to===C.index(step[1])&&(!step[6]||m.promo===step[6]))}
+root.RoyalCampaign={guided,chapters,quizzes,chapterOf,stats,match};if(typeof module!=='undefined')module.exports=root.RoyalCampaign;
+})(typeof globalThis!=='undefined'?globalThis:this);

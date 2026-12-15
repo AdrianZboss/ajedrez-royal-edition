@@ -56,7 +56,7 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new RoyalBridge(),"AndroidRoyal");web.loadUrl("file:///android_asset/index.html");
     }
-    private String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "0.2.1";}}
+    private String version(){try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception e){return "0.3.0";}}
     private void report(String message){runOnUiThread(()->{if(!isFinishing())web.evaluateJavascript("window.updateResult("+JSONObject.quote(message)+")",null);});}
     private int compare(String a,String b){String[] x=a.split("\\."),y=b.split("\\.");for(int i=0;i<3;i++){int n=i<x.length?Integer.parseInt(x[i]):0,m=i<y.length?Integer.parseInt(y[i]):0;if(n!=m)return Integer.compare(n,m);}return 0;}
     public class RoyalBridge {

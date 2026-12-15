@@ -7,3 +7,7 @@ Academia de ajedrez sin conexión con módulos de fundamentos, reglas especiales
 La aplicación conserva la firma y el identificador Android de la versión 0.1.0. GitHub Actions ejecuta pruebas y compila con las herramientas del SDK, sin depender de Maven.
 
 [Descargas](https://github.com/AdrianZboss/ajedrez-royal-edition/releases) · [Compilaciones](https://github.com/AdrianZboss/ajedrez-royal-edition/actions)
+
+## v0.3.0 · Royal Campaign
+
+Cuatro capítulos con 28 misiones de tablero (24 ejercicios y 4 duelos guiados) y 8 preguntas. XP y rangos se derivan del progreso guardado, sin recompensas repetidas. Se mantiene la academia libre, el motor local y la actualización nativa.
