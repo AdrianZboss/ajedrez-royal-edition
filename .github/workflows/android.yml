@@ -29,6 +29,8 @@ jobs:
           node tests/academy.test.js
           node --check app/src/main/assets/campaign.js
           node tests/campaign.test.js
+          node --check app/src/main/assets/actors.js
+          node tests/actors.test.js
           node tests/engine.test.js
       - name: SDK Android
         run: |
@@ -111,5 +113,5 @@ jobs:
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             echo 'La version ya existe. Incrementa versionCode y versionName.'
           else
-            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Ajedrez Royal Edition $VERSION" --notes 'APK firmado. Royal Campaign: 4 capitulos, 36 retos, experiencia, rangos, duelos guiados y preguntas de estrategia.' dist/Ajedrez_Royal_Edition.apk dist/SHA256SUMS.txt
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Ajedrez Royal Edition $VERSION" --notes 'APK firmado. Magical Noir: personajes articulados oro y plata, estados por pieza, capturas animadas y campaña.' dist/Ajedrez_Royal_Edition.apk dist/SHA256SUMS.txt
           fi

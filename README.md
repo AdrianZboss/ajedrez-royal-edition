@@ -11,3 +11,7 @@ La aplicación conserva la firma y el identificador Android de la versión 0.1.0
 ## v0.3.0 · Royal Campaign
 
 Cuatro capítulos con 28 misiones de tablero (24 ejercicios y 4 duelos guiados) y 8 preguntas. XP y rangos se derivan del progreso guardado, sin recompensas repetidas. Se mantiene la academia libre, el motor local y la actualización nativa.
+
+## v0.4.0 · Magical Noir
+
+Motor visual 2.5D propio con personajes SVG articulados, seis arquetipos y dos acabados metálicos. Estados individuales de reposo, selección, amenaza y jaque determinados por el tablero. Movimientos y capturas animados, derrota del rey, enroque de ambas piezas y tres intensidades de animación. El motor estratégico sigue siendo centralizado. No es un motor 3D ni contiene una IA generativa independiente por pieza. La campaña y el progreso se mantienen.
