@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.adrianzboss.ajedrez.royal'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.adrianzboss.ajedrez.royal'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.0'
+    }
+    signingConfigs {
+        if (System.getenv('ROYAL_KEYSTORE')) {
+            royal {
+                storeFile file(System.getenv('ROYAL_KEYSTORE'))
+                storePassword System.getenv('ROYAL_PASSWORD')
+                keyAlias 'royal'
+                keyPassword System.getenv('ROYAL_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('ROYAL_KEYSTORE')) signingConfig signingConfigs.royal
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
