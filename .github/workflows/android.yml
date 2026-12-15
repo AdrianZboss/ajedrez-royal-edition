@@ -30,7 +30,34 @@ jobs:
           node --check app/src/main/assets/app.js
           node tests/engine.test.js
       - name: SDK Android
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
+          mkdir -p "$SDK"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          if [ -f "$SDK/platforms/android-35/android.jar" ] && [ -x "$SDK/build-tools/35.0.0/apksigner" ]; then
+            echo "SDK 35 already available"
+          else
+            MANAGER="$(command -v sdkmanager || true)"
+            if [ -z "$MANAGER" ]; then
+              MANAGER="$(find "$SDK/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -n 1 || true)"
+            fi
+            if [ -z "$MANAGER" ]; then
+              curl -fL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$RUNNER_TEMP/android-tools.zip"
+              unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$RUNNER_TEMP/android-tools"
+              mkdir -p "$SDK/cmdline-tools"
+              mv "$RUNNER_TEMP/android-tools/cmdline-tools" "$SDK/cmdline-tools/royal"
+              MANAGER="$SDK/cmdline-tools/royal/bin/sdkmanager"
+            fi
+            set +o pipefail
+            yes | "$MANAGER" --sdk_root="$SDK" --licenses >/dev/null
+            set -o pipefail
+            "$MANAGER" --sdk_root="$SDK" 'platform-tools' 'platforms;android-35' 'build-tools;35.0.0'
+          fi
+          test -f "$SDK/platforms/android-35/android.jar"
+          test -x "$SDK/build-tools/35.0.0/apksigner"
+          printf 'sdk.dir=%s\n' "$SDK" > local.properties
       - name: Firma persistente
         env:
           KEY_B64: ${{ secrets.ROYAL_KEYSTORE_B64 }}
