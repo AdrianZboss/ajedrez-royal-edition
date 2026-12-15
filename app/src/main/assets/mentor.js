@@ -47,6 +47,7 @@ if(attacks.length)points.push('Desde '+C.square(m.to)+' amenaza '+attacks.slice(
 const center=['d4','e4','d5','e5'].filter(x=>C.attacked(next,C.index(x),me)&&!C.attacked(s,C.index(x),me));
 if(center.length)points.push('Aumenta el control del centro: '+center.join(', ')+'.');
 if(!points.length)points.push('Reubica '+name+' de '+C.square(m.from)+' a '+C.square(m.to)+'. Evalúa su seguridad y las futuras líneas de ataque.');
+if(ranked&&C.legal(next).length){let response=C.ranked(next,1)[0];if(response){let victim=next.b[response.to];points.push('Respuesta a vigilar: '+C.notation(next,response)+(victim!=='.'?' captura '+C.names[victim.toLowerCase()]+'.':C.check(C.apply(next,response))?' da jaque.':'. Es una posible respuesta del motor, no una predicción segura.'));}}
 let result=ranked?.find(r=>same(r,m)),best=ranked?.[0],loss=result&&best?Math.max(0,best.value-result.value):null;
 let grade=loss===null?'Jugada legal':loss<=15?'Excelente':loss<=65?'Buena':loss<=140?'Imprecisión':loss<=300?'Error':'Error grave';
 return {grade,loss,points,best,score:result?.value??null,notation:C.notation(s,m)};
