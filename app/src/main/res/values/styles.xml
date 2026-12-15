@@ -1,0 +1,1 @@
+<resources><style name="RoyalTheme" parent="android:style/Theme.Material.NoActionBar"><item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#101217</item><item name="android:navigationBarColor">#101217</item><item name="android:windowBackground">#101217</item><item name="android:colorAccent">#E9C77D</item></style></resources>
