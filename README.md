@@ -15,3 +15,7 @@ Cuatro capítulos con 28 misiones de tablero (24 ejercicios y 4 duelos guiados) 
 ## v0.4.0 · Magical Noir
 
 Motor visual 2.5D propio con personajes SVG articulados, seis arquetipos y dos acabados metálicos. Estados individuales de reposo, selección, amenaza y jaque determinados por el tablero. Movimientos y capturas animados, derrota del rey, enroque de ambas piezas y tres intensidades de animación. El motor estratégico sigue siendo centralizado. No es un motor 3D ni contiene una IA generativa independiente por pieza. La campaña y el progreso se mantienen.
+
+## v0.4.1 · Living Staunton
+
+Piezas con siluetas clásicas (peón esférico, torre almenada, caballo de perfil, alfil con mitra, dama con corona y rey con cruz). Conservan acabados metálicos, movimientos propios, capturas y reacciones a amenazas. Letras españolas opcionales y leyenda para principiantes. Controles de observación priorizados en pantalla móvil.

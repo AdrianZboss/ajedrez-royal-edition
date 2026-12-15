@@ -1,12 +1,12 @@
 (function(root){'use strict';
 const C=root.ChessRoyal||require('./chess.js');
 const roles={
-p:{name:'Guardia',motto:'Avanzo, protejo y abro el camino.',move:'Marcha de infantería',attack:'Estocada de lanza',idle:3100},
-n:{name:'Jinete',motto:'Salto sobre las líneas enemigas.',move:'Salto del caballo',attack:'Embestida del jinete',idle:2400},
-b:{name:'Oráculo',motto:'Vigilo las diagonales desde lejos.',move:'Paso espectral',attack:'Pulso del báculo',idle:4100},
-r:{name:'Bastión',motto:'Domino las filas y columnas.',move:'Marcha del bastión',attack:'Golpe del martillo',idle:4600},
-q:{name:'Soberana',motto:'Mi alcance es mi mayor poder.',move:'Desplazamiento real',attack:'Descarga del cetro',idle:3600},
-k:{name:'Monarca',motto:'Mi seguridad decide la batalla.',move:'Paso del monarca',attack:'Golpe de espada',idle:4900}};
+p:{name:'Peón',motto:'Avanzo para abrir camino y ganar espacio.',move:'Avance',attack:'Embestida',idle:3100},
+n:{name:'Caballo',motto:'Salto sobre otras piezas y ataco en L.',move:'Salto',attack:'Embestida',idle:2700},
+b:{name:'Alfil',motto:'Domino las diagonales.',move:'Deslizamiento diagonal',attack:'Pulso diagonal',idle:4100},
+r:{name:'Torre',motto:'Controlo filas y columnas.',move:'Marcha firme',attack:'Impacto',idle:4600},
+q:{name:'Dama',motto:'Combino el alcance de la torre y el alfil.',move:'Desplazamiento real',attack:'Pulso real',idle:3600},
+k:{name:'Rey',motto:'Protege mi casilla: mi seguridad decide la partida.',move:'Paso real',attack:'Impacto real',idle:4900}};
 const other=c=>c==='w'?'b':'w';
 function mood(s,i,selected=-1){const p=s.b[i];if(!p||p==='.')return 'empty';const c=C.color(p);if(p.toLowerCase()==='k'&&C.check(s,c))return 'check';if(i===selected)return 'selected';if(C.attacked(s,i,other(c)))return 'alert';return 'idle'}
 function duration(kind,capture,style='full'){if(style==='off')return 0;if(style==='fast')return capture?390:220;return capture?1050:kind==='n'?650:540;}
@@ -16,27 +16,39 @@ const metal='url(#'+id+'m)',light='url(#'+id+'l)',cloth='url(#'+id+'c)';
 const defs='<defs><linearGradient id="'+id+'m" x1="0" y1="0" x2="1" y2=".22"><stop stop-color="'+dark+'"/><stop offset=".19" stop-color="'+mid+'"/><stop offset=".39" stop-color="'+high+'"/><stop offset=".53" stop-color="'+mid+'"/><stop offset=".78" stop-color="'+shade+'"/><stop offset="1" stop-color="'+high+'"/></linearGradient><linearGradient id="'+id+'l" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="'+high+'"/><stop offset=".37" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient><linearGradient id="'+id+'c" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+shade+'"/><stop offset=".55" stop-color="'+dark+'"/><stop offset="1" stop-color="'+mid+'"/></linearGradient><radialGradient id="'+id+'g"><stop stop-color="'+high+'" stop-opacity=".7"/><stop offset="1" stop-color="'+edge+'" stop-opacity="0"/></radialGradient></defs>';
 const path=(d,fill=metal,stroke=dark,w=1.15)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
 const ellipse=(cx,cy,rx,ry,f=metal)=>'<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="'+f+'" stroke="'+dark+'" stroke-width="1"/>';
-const gem=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="2.5" fill="'+high+'" stroke="'+dark+'" stroke-width=".7"/>';
-const base='<g class="actorbase">'+ellipse(50,110,34,5,'#0008')+path('M25 98Q50 90 75 98L82 105Q50 116 18 105Z')+ellipse(50,98,25,6,light)+path('M24 104Q50 112 76 104','none',edge,1)+'</g>';
-const legs='<g class="legs">'+path('M38 75L48 76L47 96L35 98L31 94Z')+path('M52 76L62 75L69 94L65 98L53 96Z')+path('M33 91L47 91M53 91L67 91','none',edge,.8)+'</g>';
-const helmet=(crown='')=>'<g class="actorhead">'+path('M39 25Q39 13 50 10Q61 13 61 25L57 33L43 33Z',light)+path('M40 24Q50 20 60 24L56 28H44Z',cloth)+path('M45 25H48M52 25H55','none',high,1.5)+path('M50 13V21','none',edge,1)+crown+'</g>';
-const body=path('M39 33Q50 29 61 33L68 52L60 68L64 79H36L40 68L32 52Z')+path('M38 38L50 45L62 38L58 59L50 65L42 59Z',light)+path('M50 45V60M39 69H61','none',edge,1)+gem(50,52);
-const armL='<g class="actorarm armleft">'+path('M34 36L25 37L19 48L26 55L35 49L40 42Z')+path('M25 49L20 65L28 70L34 55Z')+'</g>';
-const armR='<g class="actorarm armright">'+path('M66 36L75 37L81 48L74 55L65 49L60 42Z')+path('M75 49L80 65L72 70L66 55Z');
-const end='</g>';
-const shield=path('M18 49Q29 43 40 49L37 68L29 76L21 68Z',light)+path('M29 50V69M23 57H35','none',edge,1.4);
-const spear=path('M80 11L85 24L81 33L77 24Z',light)+path('M81 27L81 96','none',edge,2.4);
-const sword=path('M79 16L83 8L87 16L85 58L81 63L79 58Z',light)+path('M74 61H90M82 61V76','none',edge,3);
-const staff=path('M83 24V99','none',edge,3)+ellipse(83,19,6,7,light)+path('M77 19L83 10L89 19L83 28Z',metal)+gem(83,19);
-const hammer=path('M82 41V94','none',edge,3.5)+path('M69 31L91 31L96 40L91 50H69L64 40Z',metal)+path('M72 34V47M88 34V47','none',edge,1.2);
-let figure='';
-if(t==='p'){figure=legs+body+armL+shield+armR+spear+end+helmet(path('M43 12L50 5L57 12','none',edge,1.5));}
-if(t==='r'){figure=legs+path('M32 34L68 34L75 50L65 76L35 76L25 50Z',metal)+path('M34 41H66V62H34Z',light)+path('M50 43V59M39 51H61','none',edge,1.5)+armL+shield+armR+hammer+end+helmet(path('M37 18V6H43V12H47V6H53V12H57V6H63V18Z',metal));}
-if(t==='b'){figure=path('M40 32L27 62L18 93Q50 105 82 93L73 62L60 32Z',cloth)+path('M42 35L37 68L29 91L45 97L50 64L55 97L71 91L63 68L58 35Z',metal)+path('M50 39V91M36 84L46 90M64 84L54 90','none',edge,1)+armL+armR+staff+end+helmet(path('M39 20Q37 9 50 3L61 20L54 17L50 9L46 17Z',metal));}
-if(t==='q'){figure=path('M39 31L26 58L15 93Q50 104 85 93L74 58L61 31Z',cloth)+path('M42 35L32 67L22 94L43 97L50 63L57 97L78 94L68 67L58 35Z',metal)+path('M38 36L50 46L62 36L58 62H42Z',light)+gem(50,51)+armL+armR+staff+end+helmet(path('M37 18L34 7L43 12L50 2L57 12L66 7L63 18Z',metal)+gem(50,7)+gem(36,8)+gem(64,8));}
-if(t==='k'){figure=path('M39 32L25 59L22 93Q50 104 78 93L75 59L61 32Z',cloth)+legs+body+path('M39 34L31 62L26 91L37 94L48 62L50 43Z',metal)+armL+shield+armR+sword+end+helmet(path('M37 18L35 8L44 12L50 6L56 12L65 8L63 18Z',metal)+path('M48 8V0H52V8M44 3H56','none',edge,2));}
-if(t==='n'){figure='<g class="horselegs">'+path('M25 72L37 76L28 99L19 98L20 92Z')+path('M54 76L65 70L77 94L72 100L64 96Z')+'</g>'+path('M20 53Q31 42 48 47L66 42L73 52Q85 75 67 86Q41 94 22 80Q13 67 20 53Z',metal)+path('M57 56L64 30L73 22L80 25L87 39L94 43L89 51L76 48L70 65Z',light)+path('M70 26L70 15L77 23L84 16L84 29Z',metal)+path('M78 32L81 33','none',dark,2)+path('M18 58Q7 49 7 73L16 79','none',edge,3)+path('M29 49L53 49L60 60L42 69L25 60Z',cloth)+path('M37 39L49 39L57 53L47 58L34 52Z',metal)+path('M36 55L44 58L35 78L29 76Z',metal)+helmet(path('M43 13L50 7L57 13','none',edge,1.5))+ '<g class="actorarm armright">'+path('M49 39L65 48L60 54L48 47Z')+path('M62 46L88 8','none',edge,2.2)+path('M85 10L93 3L89 17Z',light)+'</g>';}
-return '<svg class="piece living kind-'+t+' mood-'+state+'" data-kind="'+t+'" viewBox="0 0 100 116" aria-hidden="true" style="--idle:'+r.idle+'ms;--phase:-'+((i*731+t.charCodeAt(0)*137)%r.idle)+'ms" xmlns="http://www.w3.org/2000/svg">'+defs+'<ellipse class="aura" cx="50" cy="99" rx="41" ry="16" fill="url(#'+id+'g)"/>'+base+'<g class="actorbody">'+figure+'</g><path class="foil" d="M22 89Q31 58 39 37" fill="none" stroke="'+high+'" stroke-width="1.4" opacity=".35"/></svg>';
+const gem=(x,y,r=3)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+high+'" stroke="'+dark+'" stroke-width=".8"/>';
+const outline=(d,w=2)=>path(d,'none',edge,w);
+const band=(y,w,h=5)=>path('M'+(50-w/2)+' '+y+'Q50 '+(y-5)+' '+(50+w/2)+' '+y+'L'+(50+w/2)+' '+(y+h)+'Q50 '+(y+h+6)+' '+(50-w/2)+' '+(y+h)+'Z',metal);
+const base='<g class="actorbase">'+ellipse(50,107,35,6,'#0009')+path('M24 91Q50 84 76 91L83 101Q50 112 17 101Z',metal)+ellipse(50,91,26,6,light)+band(97,60,5)+outline('M22 102Q50 111 78 102',1.3)+'</g>';
+const stem=(d)=>path(d,metal)+outline('M37 78Q36 83 32 87',1.4);
+let body='',head='';
+if(t==='p'){
+ body=stem('M40 51Q43 59 40 68L29 87Q50 96 71 87L60 68Q57 59 60 51Z')+band(48,33,5);
+ head='<g class="actorhead">'+ellipse(50,34,15,16,light)+outline('M40 29Q41 22 49 21',2)+'</g>';
+}
+if(t==='r'){
+ body=stem('M34 39H66L63 60Q64 73 73 87Q50 96 27 87L37 60Z')+band(38,42,6)+outline('M41 52V76M59 52V76',1);
+ head='<g class="actorhead">'+path('M27 16H37V25H45V16H55V25H63V16H73V37Q50 43 27 37Z',metal)+outline('M28 35Q50 41 72 35',1.4)+'</g>';
+}
+if(t==='n'){
+ body=path('M36 67Q35 79 27 88Q50 97 73 88L66 72L60 60Z',metal)+band(83,45,5);
+ head='<g class="actorhead">'+path('M31 72Q29 57 37 43L41 31L39 15L51 23L59 11L62 25Q70 28 76 39L88 49L82 58L71 59L63 52L56 61L62 72Q46 80 31 72Z',metal)+path('M41 31Q24 41 25 63L31 72L37 55L48 42Z',cloth)+outline('M43 35Q32 47 34 64M67 49L80 52',1.6)+gem(63,38,2.5)+'</g>';
+}
+if(t==='b'){
+ body=stem('M39 45Q44 57 39 69L27 87Q50 96 73 87L61 69Q56 57 61 45Z')+band(44,39,6);
+ head='<g class="actorhead">'+path('M50 7Q68 23 66 36Q63 48 50 49Q37 48 34 36Q32 23 50 7Z',light)+path('M52 18L42 35L47 38L57 21Z',dark,dark,.8)+gem(50,5,3)+'</g>';
+}
+if(t==='q'){
+ body=stem('M34 39Q44 52 40 65L25 87Q50 96 75 87L60 65Q56 52 66 39Z')+band(39,46,5)+band(64,27,4);
+ head='<g class="actorhead">'+path('M25 17L37 28L40 10L50 25L60 10L63 28L75 17L65 42Q50 47 35 42Z',metal)+gem(25,16)+gem(40,9)+gem(60,9)+gem(75,16)+gem(50,23,2)+outline('M34 37Q50 41 66 37',1.6)+'</g>';
+}
+if(t==='k'){
+ body=stem('M34 38Q44 51 40 65L25 87Q50 96 75 87L60 65Q56 51 66 38Z')+band(39,48,6)+band(64,31,4);
+ head='<g class="actorhead">'+path('M35 25L30 18L43 22L50 29L57 22L70 18L65 40Q50 46 35 40Z',metal)+path('M46 3H54V12H64V20H54V31H46V20H36V12H46Z',light)+outline('M37 37Q50 42 63 37',1.4)+'</g>';
+}
+const scale=t==='p'?.83:t==='r'?.91:t==='n'?.96:t==='b'?.97:t==='q'?1.01:1.03;
+const shape='<g transform="translate(50 106) scale('+scale+') translate(-50 -106)">'+base+'<g class="actorbody">'+body+head+'</g></g>';
+return '<svg class="piece living classic kind-'+t+' mood-'+state+'" data-kind="'+t+'" viewBox="0 0 100 116" aria-hidden="true" style="--idle:'+r.idle+'ms;--phase:-'+((i*731+t.charCodeAt(0)*137)%r.idle)+'ms" xmlns="http://www.w3.org/2000/svg">'+defs+'<ellipse class="aura" cx="50" cy="99" rx="42" ry="15" fill="url(#'+id+'g)"/>'+shape+'</svg>';
 }
 root.RoyalActors={roles,mood,duration,svg};if(typeof module!=='undefined')module.exports=root.RoyalActors;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -107,3 +107,44 @@ html[data-motion="fast"] .actorbody,html[data-motion="fast"] .actorhead,html[dat
 html[data-motion="off"] .piece *,html[data-motion="off"] .piece,html[data-motion="off"] .frame,html[data-motion="off"] .dust i{animation:none!important}
 @media(prefers-reduced-motion:reduce){.piece,.piece *, .battlefx *{animation:none!important}}
 @media(max-width:760px){.livingbar{margin-top:7px;padding:6px 9px}.livingbar small{font-size:9px}.livingbar p{font-size:11px}.stage-title small{display:none}.player .avatar{border-color:#8a7246;background:#18191c}.contextpanel{padding:11px}.contextpanel .academy-selects{gap:6px}.missionstrip{margin-top:7px}.panel h2{line-height:1.15}}
+
+/* Living Staunton: silhouettes first, movement second. */
+.square.light{background:radial-gradient(ellipse at 20% 10%,#b7afa02a,transparent 65%),linear-gradient(135deg,#77766d,#50544a)}
+.square.dark{background:radial-gradient(ellipse at 20% 10%,#65806e23,transparent 70%),linear-gradient(135deg,#20342b,#111c17)}
+.piece.living.classic{inset:1% 4%;width:92%;height:98%;filter:drop-shadow(0 2px 1px #000b);overflow:visible}
+.classic .actorbody{transform-origin:50% 100%;animation:classicbreath var(--idle) ease-in-out var(--phase) infinite}
+.classic .actorhead{transform-origin:50% 90%;animation:classiclook calc(var(--idle)*1.8) ease-in-out var(--phase) infinite}
+.classic.kind-n .actorhead{animation:knightwatch var(--idle) ease-in-out var(--phase) infinite}
+.classic.kind-r .actorbody{animation:rookwatch var(--idle) ease-in-out var(--phase) infinite}
+.classic.kind-b .actorbody,.classic.kind-q .actorbody{animation:classicfloat var(--idle) ease-in-out var(--phase) infinite}
+.classic.mood-selected .actorbody{animation:classicready .48s ease-out both}
+.classic.mood-alert .actorhead{animation:classicwarn 1.65s ease-in-out var(--phase) infinite}
+.classic.mood-check .actorbody{animation:kingalarm .8s ease-in-out infinite}
+.travelactor .classic .actorbody{animation:classicmarch .22s ease-in-out infinite alternate}
+.travel-n .classic .actorhead{animation:knightrear var(--scene-ms) ease-in-out both}
+.travel-b .classic .actorbody,.travel-q .classic .actorbody{animation:classicfloat .45s ease-in-out infinite alternate}
+.travel-r .classic .actorbody,.travel-k .classic .actorbody{animation:heavywalk .28s ease-in-out infinite alternate}
+.striking .classic .actorbody{animation:classicstrike var(--scene-ms) ease-in-out both}
+.fallenactor .classic .actorbody{animation:recoil var(--scene-ms) ease-in both}
+.classic.defeated .actorbody{animation:kingbow .7s ease-out both}
+.piece-mark{position:absolute;left:2px;top:2px;z-index:4;pointer-events:none;background:#0b0d10d9;color:#f6dda3;border-radius:3px;padding:1px 3px;font:bold clamp(7px,1.5vw,10px) system-ui;line-height:1.1}
+.square[data-side="b"] .piece-mark{color:#ecf1f6}
+html[data-labels="off"] .piece-mark{display:none}
+.piece.intransit+.piece-mark{visibility:hidden}
+.piece-legend{display:flex;gap:4px 9px;justify-content:center;flex-wrap:wrap;padding:7px 4px 3px;color:#c8c8c9;font-size:11px}
+.piece-legend span{white-space:nowrap}.piece-legend b{color:#e9ca83}
+.livingbuttons{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;flex-shrink:0}.livingbuttons button{min-height:33px;padding:6px 8px}
+@keyframes classicbreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes classiclook{0%,38%,100%{transform:none}55%{transform:rotate(-3deg)}73%{transform:rotate(3deg)}}
+@keyframes knightwatch{0%,100%{transform:none}48%{transform:rotate(-5deg) translateY(-1px)}}
+@keyframes rookwatch{0%,100%{transform:none}50%{transform:scaleY(1.012)}}
+@keyframes classicfloat{0%,100%{transform:none}50%{transform:translateY(-1.4px)}}
+@keyframes classicready{0%,100%{transform:none}45%{transform:translateY(-3px) scaleY(1.06)}}
+@keyframes classicwarn{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes classicmarch{from{transform:rotate(-3deg)}to{transform:rotate(3deg) translateY(-1.5px)}}
+@keyframes knightrear{0%,100%{transform:none}45%{transform:rotate(-12deg)}}
+@keyframes classicstrike{0%,32%,100%{transform:none}46%{transform:rotate(-9deg) scaleY(1.08)}58%{transform:rotate(10deg) scaleY(.91)}}
+html[data-motion="fast"] .classic .actorbody,html[data-motion="fast"] .classic .actorhead{animation:none}
+html[data-motion="off"] .classic *,html[data-motion="off"] .classic{animation:none!important}
+@media(prefers-reduced-motion:reduce){.classic,.classic *{animation:none!important}}
+@media(max-width:760px){#observepanel p{font-size:12px;line-height:1.4}#observepanel .academy-selects{margin-top:6px}#observepanel h2{font-size:20px}.livingbar{align-items:center}.livingbuttons{max-width:46%}.piece-legend{font-size:10px;gap:3px 7px}.stage:has(#observetools:not([hidden])){order:0}#observepanel{order:3}.stage:has(#observetools:not([hidden])) .observetools{margin-top:7px}}
